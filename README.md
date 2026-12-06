@@ -20,8 +20,9 @@ regenerated from this demo repository. The listening rows additionally show
 onset-only Note F1 at 50 and 100 ms, recomputed from the shipped 35-second
 reference and prediction events; these excerpt-level values are illustrative
 and are not full-test-set averages. Read [the reproducibility audit](REPRODUCIBILITY.md)
-before citing any result. The accompanying implementation repository is
-currently access-controlled while its experiment provenance is being frozen.
+before citing any result. The [implementation reference](https://hanyu-meng.github.io/Paw_Choral_AMT_Demo/#implementation)
+links manuscript sections to source-pinned code explanations. Current implementation
+defaults are distinguished from historical experiment settings and results.
 
 ## Contents
 
@@ -37,6 +38,8 @@ currently access-controlled while its experiment provenance is being frozen.
 - `assets/manifest.json`: asset provenance and rights notes;
 - `tools/build_waveform.py`: dependency-free waveform-peak builder for PCM WAV input;
 - `tools/merge_demo_baselines.mjs`: validates and merges audited baseline event exports into the listening demo;
+- `#implementation` on the project page: paper-section index, model roles, refinement tensors, masks, all 11 Post-VA numeric features, windowing/stitching, and threshold provenance;
+- `implementation-details.js`: opens a technical topic when following its section link;
 - `CODE_WALKTHROUGH.md`: English method and code walkthrough;
 - `CODE_WALKTHROUGH.zh-CN.md`: concise Chinese walkthrough;
 - `REPRODUCIBILITY.md` and `PROVENANCE.md`: release caveats and source audit.

@@ -11,9 +11,10 @@
     <meta property="og:url" content="https://hanyu-meng.github.io/Paw_Choral_AMT_Demo/">
     <meta property="og:image" content="https://hanyu-meng.github.io/Paw_Choral_AMT_Demo/assets/task-overview.png">
     <link rel="canonical" href="https://hanyu-meng.github.io/Paw_Choral_AMT_Demo/">
-    <link rel="stylesheet" href="styles.css?v=20261206-prior-mechanisms-v2">
+    <link rel="stylesheet" href="styles.css?v=20261206-implementation-details-v3">
     <script src="app.js" defer></script>
     <script src="prior-explainer.js" defer></script>
+    <script src="implementation-details.js" defer></script>
     <title>PawCT · Choral Transcription into Separate SATB Note Tracks</title>
   </head>
   <body>
@@ -25,6 +26,7 @@
         <div class="nav-links">
           <a href="#results">Results</a>
           <a href="#method">Model Overview</a>
+          <a href="#implementation">Details</a>
           <a href="#demo">Demo</a>
           <a href="#analysis">Analysis</a>
         </div>
@@ -237,21 +239,135 @@
               <p>The current public implementation preserves trusted part labels and applies RP/OC as training losses. That revised protocol differs from the manuscript-time hard reassignment illustrated above; it must be evaluated separately. RP/OC do not reassign the model’s decoded notes at inference.</p>
             </div>
 
-            <details class="implementation-notes">
-              <summary>Current implementation details: probabilities, masks, features, and context</summary>
-              <p>These details describe public source revision <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/tree/978ddc0b85bab2848fec9144212141783ff79c7f"><code>978ddc0</code></a>, rather than an independently frozen source/configuration for every manuscript row.</p>
-              <dl>
-                <dt>Refined frame output</dt>
-                <dd>The frame-refinement BiGRU receives concatenated preliminary frame probabilities and detached onset/offset probabilities across SATB. Its projection uses an <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/models.py#L441-L448">element-wise sigmoid</a>, with no normalization across pitches or parts. Simultaneous notes and parts are permitted.</dd>
-                <dt>Loss masks</dt>
-                <dd>For each activity type, the global mask has shape <code>[batch, time, pitch]</code> and is copied across four parts for the voice loss. The union loss uses the original three-dimensional mask after predictions are max-pooled over parts. Masks do not depend on part presence or RP/OC assignment. In the current all-observed target protocol, all entries of enabled activity channels are supervised; inactive-part zeros are negative targets. See <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/choral_targets.py#L936-L943">target masks</a> and <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/losses.py#L455-L470">union losses</a>.</dd>
-                <dt>The 11 Post-VA numeric features</dt>
-                <dd><a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/train_midi_voice_assignment.py#L237-L248">Feature construction</a> uses normalized MIDI pitch; log(1 + duration in seconds); log(1 + preceding onset gap); normalized beat position; normalized beat duration, capped at 4; normalized within-onset pitch rank; onset-group size, capped at 8 and divided by 8; and four SATB pitch-range costs. Pitch and pitch-class embeddings are additional inputs. Historical beat-related fields were zero-filled in some predicted-note paths, as documented in the audit.</dd>
-                <dt>Temporal context and stitching</dt>
-                <dd>The current default uses 10-second windows at 100 frames/s (1,001 endpoint-inclusive frames). <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/inference.py#L487-L545">Inference</a> uses 50% overlap: retain the first window’s first 75%, middle windows’ central 50%, and the final window’s last 75%; remove duplicate endpoint frames and trim to the recording length.</dd>
-                <dt>Threshold selection</dt>
-                <dd>The release separates validation and test probabilities and defaults threshold search to validation. The audited history includes test-set selection, while the lineage of the manuscript’s specific submitted thresholds remains unresolved; the release guard does not retroactively validate those results. See the <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/README.md#checkpoints">checkpoint evaluation note</a> and <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/docs/REPRODUCIBILITY.md">full reproducibility status</a>.</dd>
-              </dl>
+            <p class="implementation-jump"><a href="#implementation">See model architecture, masks, Post-VA features, windows, and thresholds →</a></p>
+          </div>
+        </section>
+
+        <section class="section implementation-section" id="implementation" aria-labelledby="implementation-title">
+          <p class="eyebrow">Method and implementation reference</p>
+          <h2 id="implementation-title" class="section-heading">Implementation details</h2>
+          <p class="section-intro">Find the model roles, probability outputs, supervision masks, Post-VA inputs, and temporal context in one place. The paper guide points to the manuscript descriptions; the expanded details below describe the public implementation.</p>
+
+          <div class="implementation-scope">
+            <strong>Scope of these details</strong>
+            <p>Code-level explanations are pinned to <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/tree/978ddc0b85bab2848fec9144212141783ff79c7f">source revision <code>978ddc0</code></a>. Current defaults are not a recovered configuration for every manuscript experiment. Historical results and the revised implementation are distinguished in the <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/docs/REPRODUCIBILITY.md">reproducibility audit</a>.</p>
+          </div>
+
+          <h3 class="implementation-subheading">Where is it explained in the paper?</h3>
+          <div class="table-scroll implementation-table-scroll" tabindex="0" role="region" aria-label="Paper sections and additional implementation explanations">
+            <table class="implementation-table paper-guide">
+              <thead><tr><th scope="col">Question</th><th scope="col">Manuscript location</th><th scope="col">Expanded explanation</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">How do PawCT, PagCT, and Post-VA differ?</th><td>Sec. 2 opening, Fig. 2, Sec. 2.4</td><td><a href="#implementation-models">Model roles and signal paths</a></td></tr>
+                <tr><th scope="row">Which rolls enter refinement, and what is its activation?</th><td>Sec. 2.1 describes architecture and concatenation; the final activation needs clarification.</td><td><a href="#implementation-refinement">Tensor flow and element-wise sigmoid</a></td></tr>
+                <tr><th scope="row">What does the loss mask include?</th><td>Sec. 2.3 defines masked BCE and union supervision; entries and dimensions need clarification.</td><td><a href="#implementation-masks">Included entries, dimensions, and union mask</a></td></tr>
+                <tr><th scope="row">What are the 11 Post-VA features?</th><td>Sec. 2.4 describes the model and feature count.</td><td><a href="#implementation-features">All 11 feature definitions</a></td></tr>
+                <tr><th scope="row">What are the training and inference windows?</th><td>Sec. 3.3 gives training hyperparameters, but not segment duration or stitching.</td><td><a href="#implementation-context">Current defaults and overlap-stitching example</a></td></tr>
+                <tr><th scope="row">How are notes decoded and thresholds specified?</th><td>Sec. 2.5 describes decoding and threshold selection; Sec. 3.2 lists values.</td><td><a href="#implementation-thresholds">Paper values, selection protocol, and provenance</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="implementation-models" id="implementation-models">
+            <h3 class="implementation-subheading">Which model does what?</h3>
+            <div class="model-role-grid">
+              <article><span class="model-role-tag">Joint audio-to-SATB model</span><h4>PawCT</h4><p>Mixed audio → SATB-specific onset, offset, and frame predictions → up to four labelled note tracks.</p><p>The auxiliary presence head estimates which parts are active. Union supervision encourages the four outputs collectively to retain the mixture’s note content.</p></article>
+              <article><span class="model-role-tag">Part-agnostic transcriber</span><h4>PagCT</h4><p>Mixed audio → global onset, offset, and frame predictions → one merged note track.</p><p>Its output has no S/A/T/B identity. The manuscript introduces it as PawCT’s part-agnostic counterpart.</p></article>
+              <article><span class="model-role-tag">Symbolic second stage</span><h4>Post-VA</h4><p>Decoded merged notes → note features and a sequence classifier → S/A/T/B labels.</p><p>PagCT + Post-VA is the two-stage comparison. Post-VA labels the supplied notes; this classifier does not recover missing notes or repair their timing.</p></article>
+            </div>
+            <p class="implementation-caption">See Secs. 2.1 and 2.4 and Fig. 2. The code audit documents architectural differences between the released PagCT and PawCT implementations; these roles do not imply parameter-matched models.</p>
+          </div>
+
+          <div class="implementation-topics">
+            <details class="implementation-topic" id="implementation-refinement" open>
+              <summary><span>01</span> Frame refinement: which inputs, which activation?</summary>
+              <div class="implementation-topic-body">
+                <p>For each frame, PawCT first predicts three SATB piano rolls: preliminary frame, onset, and offset probabilities. With all three streams enabled, each has shape <code>[B, T, 4, 88]</code>.</p>
+                <ol class="implementation-steps">
+                  <li><strong>Concatenate the streams.</strong> Flatten the part and pitch axes of each roll, then concatenate along the feature axis: <code>3 × 4 × 88 = 1,056</code> input features per frame. The onset and offset rolls are <em>detached</em>: the refinement branch reads their values without sending gradients back through those inputs. The preliminary frame stream retains its gradient path.</li>
+                  <li><strong>Refine over the segment.</strong> A bidirectional GRU with 256 units per direction produces <code>[B, T, 512]</code>; a linear projection gives <code>[B, T, 352]</code>.</li>
+                  <li><strong>Apply sigmoid independently.</strong> Element-wise sigmoid and reshaping produce <code>[B, T, 4, 88]</code> refined frame probabilities. There is <strong>no softmax or normalization across pitches or vocal parts</strong>, so several pitches and several parts may be active simultaneously.</li>
+                  <li><strong>Form the union.</strong> Taking the maximum across the four part outputs gives a merged roll <code>[B, T, 88]</code>. The optional part-presence gate is a separate operation on predicted outputs, not a loss mask.</li>
+                </ol>
+                <p class="implementation-source">Source: <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/models.py#L338-L340">refinement layers</a> · <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/models.py#L441-L468">forward pass, sigmoid, and union</a>. B = batch, T = frames, 4 = SATB parts, 88 = MIDI pitches 21–108.</p>
+              </div>
+            </details>
+
+            <details class="implementation-topic" id="implementation-masks">
+              <summary><span>02</span> Loss masks: what is included, and what happens after union pooling?</summary>
+              <div class="implementation-topic-body">
+                <p>A mask selects which time–pitch entries contribute to the loss. A value of 1 includes an entry; 0 excludes it. For standard BCE with positive weight 1:</p>
+                <p class="implementation-equation"><code>masked BCE = Σ(mask × entrywise BCE) / max(1, Σ mask)</code></p>
+                <div class="table-scroll implementation-table-scroll" tabindex="0" role="region" aria-label="Voice and union supervision mask dimensions">
+                  <table class="implementation-table mask-definitions"><thead><tr><th scope="col">Loss</th><th scope="col">Prediction and target</th><th scope="col">Mask</th></tr></thead><tbody>
+                    <tr><th scope="row">Voice-wise</th><td><code>[B, T, 4, 88]</code></td><td>Copy each global time–pitch mask across the four SATB parts: <code>M_voice[b,t,v,p] = M_union[b,t,p]</code>.</td></tr>
+                    <tr><th scope="row">Union</th><td><code>[B, T, 88]</code>: max-pooled prediction; independently constructed merged-note target.</td><td>Use the corresponding global <code>[B, T, 88]</code> mask directly. There is no part axis to broadcast or retain here.</td></tr>
+                  </tbody></table>
+                </div>
+                <p>The masks are <strong>independent of predicted part presence and RP/OC label assignment</strong>. In the current canonical, all-observed target protocol, enabled activity channels have all-one global masks. If a part is absent, its zero targets remain supervised as negatives; that part is not masked out. Optional voice-loss positive weighting is configured separately.</p>
+                <p class="implementation-source">Source: <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/canonical_union.py#L209-L228">current canonical target protocol</a> · <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/choral_targets.py#L936-L943">voice-mask construction</a> · <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/losses.py#L37-L42">masked BCE</a> · <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/losses.py#L455-L470">union losses</a>. Historical target and mask semantics differ, as recorded in the audit.</p>
+              </div>
+            </details>
+
+            <details class="implementation-topic" id="implementation-features">
+              <summary><span>03</span> Post-VA: all 11 numeric features</summary>
+              <div class="implementation-topic-body">
+                <p>Each note also has a 64-dimensional pitch embedding and a 16-dimensional pitch-class embedding. The <strong>11 numeric inputs below are additional features</strong>, projected by an MLP to 64 dimensions. The combined representation is projected to 192 dimensions and passed to a two-layer bidirectional LSTM with 256 units per direction, followed by note-wise SATB and segment-presence heads.</p>
+                <p>Notation: p = MIDI pitch; d<sub>s</sub> = duration in seconds; t<sub>i</sub> = onset of the current event; b = stored beat position; d<sub>b</sub> = duration in beats; m = beats per measure, bounded below by 10<sup>−6</sup>; K = onset-group size; r = zero-based pitch rank within the group, highest first.</p>
+                <div class="table-scroll implementation-table-scroll" tabindex="0" role="region" aria-label="Eleven Post-VA numeric feature definitions">
+                  <table class="implementation-table feature-definitions"><thead><tr><th scope="col">#</th><th scope="col">Feature</th><th scope="col">Value</th></tr></thead><tbody>
+                    <tr><th scope="row">1</th><td>Normalized MIDI pitch</td><td><code>(p − 21) / 87</code></td></tr>
+                    <tr><th scope="row">2</th><td>Duration in seconds</td><td><code>log(1 + max(d_s, 0))</code></td></tr>
+                    <tr><th scope="row">3</th><td>Gap from the preceding event’s onset</td><td><code>log(1 + max(t_i − t_(i−1), 0))</code>; 0 for the segment’s first event. This is the preceding event in sequence order, not the preceding note in the same voice.</td></tr>
+                    <tr><th scope="row">4</th><td>Normalized beat position</td><td><code>b / m</code></td></tr>
+                    <tr><th scope="row">5</th><td>Normalized duration in beats</td><td><code>min(d_b / m, 4)</code></td></tr>
+                    <tr><th scope="row">6</th><td>Normalized within-onset pitch rank</td><td><code>r / max(1, K − 1)</code>; highest = 0, lowest = 1 when K &gt; 1; singleton = 0.</td></tr>
+                    <tr><th scope="row">7</th><td>Normalized onset-group size</td><td><code>min(K, 8) / 8</code></td></tr>
+                    <tr><th scope="row">8</th><td>Soprano range cost</td><td><code>R_S(p)</code></td></tr>
+                    <tr><th scope="row">9</th><td>Alto range cost</td><td><code>R_A(p)</code></td></tr>
+                    <tr><th scope="row">10</th><td>Tenor range cost</td><td><code>R_T(p)</code></td></tr>
+                    <tr><th scope="row">11</th><td>Bass range cost</td><td><code>R_B(p)</code></td></tr>
+                  </tbody></table>
+                </div>
+                <p class="implementation-equation"><code>R_v(p) = max(0, l_v − p) + max(0, p − u_v) + 0.25 × |p − (l_v + u_v)/2| / 12</code></p>
+                <p>The four range-cost features contain no source-label-change penalty and are not normalized to [0,1]. Default ranges are S [60,88], A [55,79], T [48,72], and B [40,67]. All logarithms above are natural logarithms.</p>
+                <p class="implementation-source">Source: <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/train_midi_voice_assignment.py#L84-L92">range costs</a> · <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/train_midi_voice_assignment.py#L200-L248">feature construction</a>. Beat-related fields were zero-filled in some historical predicted-note paths; this feature-path mismatch is documented in the audit.</p>
+              </div>
+            </details>
+
+            <details class="implementation-topic" id="implementation-context">
+              <summary><span>04</span> Temporal context: training segments and inference stitching</summary>
+              <div class="implementation-topic-body">
+                <p><strong>Current default:</strong> 10-second input segments at 100 frames/s, giving <strong>1,001 endpoint-inclusive frames</strong>. These are current public-code defaults; the manuscript’s Sec. 3.3 does not report segment duration or T, and exact historical run settings require separate verification.</p>
+                <p>Inference uses the configured segment duration with <strong>50% overlap</strong> (a 5-second hop for 10-second windows). The following example covers a 20-second recording:</p>
+                <figure class="stitching-example" aria-label="Three overlapping 10-second windows and the output portions retained for stitching">
+                  <div class="stitch-scale"><span>0 s</span><span>5 s</span><span>10 s</span><span>15 s</span><span>20 s</span></div>
+                  <div class="stitch-row"><span>Window 1</span><div class="stitch-track"><i class="stitch-input" style="left:0%;width:50%"></i><b class="stitch-keep" style="left:0%;width:37.5%"></b></div><small>Keep 0–7.5 s</small></div>
+                  <div class="stitch-row"><span>Window 2</span><div class="stitch-track"><i class="stitch-input" style="left:25%;width:50%"></i><b class="stitch-keep" style="left:37.5%;width:25%"></b></div><small>Keep 7.5–12.5 s</small></div>
+                  <div class="stitch-row"><span>Window 3</span><div class="stitch-track"><i class="stitch-input" style="left:50%;width:50%"></i><b class="stitch-keep" style="left:62.5%;width:37.5%"></b></div><small>Keep 12.5–20 s</small></div>
+                  <figcaption>Light bars = full input windows; dark bars = retained predictions. Keep the first window’s first 75%, each middle window’s central 50%, and the last window’s final 75%.</figcaption>
+                </figure>
+                <p>Duplicate endpoint frames are removed before concatenation, and outputs are trimmed to the recording length after padding. A single-window recording uses that window’s predictions directly. Frame/onset/offset probabilities are stitched <strong>before note-event decoding</strong>. The recurrent context is limited to each input window; recurrent state is not carried between windows in this path.</p>
+                <p class="implementation-source">Source: <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/config.yaml#L128-L139">segment defaults</a> · <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/canonical_union.py#L209-L228">frame convention</a> · <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/inference.py#L487-L545">windowing and stitching</a>.</p>
+              </div>
+            </details>
+
+            <details class="implementation-topic" id="implementation-thresholds">
+              <summary><span>05</span> Decoding thresholds: paper values and selection protocol</summary>
+              <div class="implementation-topic-body">
+                <p>Sec. 2.5 describes the onset-and-frame decoder: an onset peak starts a note; an offset peak, loss of frame activity, or another onset can end it. PawCT’s four SATB rolls are decoded independently; PagCT’s merged roll is decoded once.</p>
+                <div class="table-scroll implementation-table-scroll" tabindex="0" role="region" aria-label="Manuscript-reported inference thresholds">
+                  <table class="implementation-table threshold-values"><thead><tr><th scope="col">Prediction</th><th scope="col">Paper threshold</th><th scope="col">Location</th></tr></thead><tbody>
+                    <tr><th scope="row">Frame</th><td>0.03</td><td rowspan="3">Sec. 3.2, final paragraph, immediately before the Sec. 3.3 heading.</td></tr>
+                    <tr><th scope="row">Onset</th><td>0.01</td></tr>
+                    <tr><th scope="row">Offset</th><td>0.005</td></tr>
+                  </tbody></table>
+                </div>
+                <p>These are manuscript-reported decoding cutoffs, distinct from the RP/OC assignment-cost weights in Sec. 3.3. They are not universal defaults for every released checkpoint; use the inference configuration paired with that checkpoint.</p>
+                <p><strong>Selection protocol:</strong> Sec. 2.5 states that thresholds are selected on YouChorale validation data, fixed during testing, and transferred unchanged to CSD and Cantoría. The current release separates validation/test probabilities and defaults threshold search to validation.</p>
+                <p><strong>Historical provenance:</strong> the archived history includes test-set selection, while its connection to the manuscript’s specific submitted thresholds remains unresolved. The current validation guard does not retroactively validate those historical results.</p>
+                <p class="implementation-source">Source: <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/search_best_thresholds.py#L42-L60">validation-default threshold search</a> · <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/README.md#checkpoints">checkpoint evaluation note</a> · <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/docs/REPRODUCIBILITY.md">full reproducibility status</a>.</p>
+              </div>
             </details>
           </div>
         </section>
