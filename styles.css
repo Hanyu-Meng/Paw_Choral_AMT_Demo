@@ -209,21 +209,56 @@ figcaption { color: var(--muted); font-size: 13px; }
 .method-clarification { margin-top: 38px; padding-top: 27px; border-top: 1px solid var(--line); }
 .method-clarification h3 { margin: 0 0 12px; font-size: 24px; font-weight: 600; letter-spacing: -.025em; }
 .method-clarification > p:not(.eyebrow) { margin: 0; color: #444b53; font-size: 14px; }
-.target-example { margin: 24px 0; }
-.target-example-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.target-stage { min-width: 0; padding: 15px 12px 13px; border: 1px solid var(--line); background: var(--faint); }
-.target-stage h4 { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
-.target-stage svg { display: block; width: 100%; height: auto; overflow: visible; }
-.target-stage svg text { fill: var(--muted); font-family: inherit; font-size: 11px; }
-.target-stage svg .pitch-axis { font-size: 10px; }
-.target-axis { fill: none; stroke: #c4cbd1; stroke-width: 1; }
-.target-note.s { fill: var(--s); }
-.target-note.a { fill: #a96a0c; }
-.target-note.t { fill: #1d757b; }
-.target-note.b { fill: var(--b); }
-.target-stage svg .target-label { fill: #fff; font-size: 12px; font-weight: 700; }
-.target-stage p { margin: 9px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
-.target-example figcaption { margin-top: 11px; font-size: 12px; }
+.prior-scope { margin-top: 10px !important; color: var(--muted) !important; font-size: 13px !important; }
+.prior-explainer { margin: 23px 0 17px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.prior-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+.prior-tabs button { padding: 15px 8px; border: 0; background: #f3f5f7; color: #535d66; font-size: 12px; font-weight: 600; line-height: 1.5; font-family: inherit; cursor: pointer; }
+.prior-tabs button[aria-selected="true"] { background: #e8f1fb; color: #164c7e; box-shadow: inset 0 -3px #276ba5; }
+.prior-tabs button:focus-visible { outline: 3px solid #246ca8; outline-offset: -4px; }
+.prior-panel { padding: 24px; }
+.prior-panel[hidden] { display: none; }
+.prior-panel h4 { margin: 0 0 11px; font-size: 18px; line-height: 1.4; letter-spacing: -.015em; }
+.prior-intro { margin: 0; color: #4e5760; font-size: 13px; line-height: 1.65; }
+.prior-chart-wrap { margin: 19px 0 15px; padding: 9px 15px; border: 1px solid #e4e9ee; background: #fbfcfd; border-radius: 4px; }
+.prior-diagram { display: block; width: 100%; max-width: 600px; height: auto; margin-inline: auto; }
+.prior-diagram text { font-family: inherit; font-size: 17px; }
+.prior-diagram .prior-axis-label { fill: #586572; font-size: 16px; }
+.prior-diagram .prior-tick { fill: #596773; font-size: 15px; }
+.prior-diagram .prior-part-name { font-size: 23px; font-weight: 750; }
+.prior-diagram .prior-range-label { font-size: 16px; font-weight: 650; }
+.prior-diagram .prior-note-text { fill: white; font-size: 15px; font-weight: 700; }
+.prior-diagram .prior-chart-conclusion { fill: #273d51; font-size: 17px; font-weight: 700; }
+.prior-diagram .prior-path-label { fill: #6a7077; font-size: 16px; font-weight: 650; }
+.prior-diagram .prior-emphasis, .prior-diagram .prior-overlap-label { fill: #a63342; font-size: 16px; font-weight: 750; }
+.prior-diagram .prior-source-candidate { fill: #a93342; font-size: 15px; font-weight: 650; }
+.prior-grid { stroke: #e1e7ec; stroke-width: 1; }
+.prior-note-line { stroke: #506c84; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.prior-distance { stroke: #7c8b96; stroke-width: 1.5; }
+.prior-rejected-path { stroke: #a8b0b8; stroke-width: 2.3; stroke-dasharray: 5 5; }
+.prior-selected-path { stroke-width: 4; }
+.prior-order-path { stroke-width: 3; opacity: .75; }
+.prior-cost-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.prior-cost-table th, .prior-cost-table td { padding: 9px 8px; border-bottom: 1px solid #e0e7ed; text-align: right; white-space: nowrap; }
+.prior-cost-table thead th { background: #f0f4f7; font-size: 11px; color: #56626e; font-weight: 650; }
+.prior-cost-table th:first-child { text-align: left; }
+.prior-cost-table tbody tr:last-child td, .prior-cost-table tbody tr:last-child th { border-bottom: 0; }
+.prior-cost-table .prior-winner { background: #eaf4ee; }
+.prior-cost-table .prior-winner td:last-child { color: #256441; font-weight: 800; }
+.prior-voice { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 3px; background: var(--voice-color); color: white; font-weight: 750; }
+.prior-source-tag { display: inline-block; margin-left: 4px; color: #606b76; font-size: 10px; font-weight: 500; }
+.prior-row-tag { display: inline-block; margin-left: 5px; font-size: 10px; color: #256441; font-weight: 700; }
+.prior-decision { margin: 17px 0 0; padding: 13px 15px; color: #394e60; background: #eef5fa; border-left: 3px solid #4881ad; font-size: 13px; line-height: 1.65; }
+.prior-order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.prior-order-grid figure { margin: 0; min-width: 0; }
+.prior-order-grid figcaption { margin: 3px 0 12px; font-size: 12px; text-align: center; }
+.prior-order-grid p { margin: 5px 0 9px; text-align: center; font-size: 13px; }
+.prior-order-rule { padding: 0 5px; font-size: 13px; line-height: 1.6; text-align: center; }
+.prior-invalid { color: #a73d45; font-weight: 750; }
+.prior-valid { color: #277049; font-weight: 750; }
+.prior-formula { margin: 17px 0 0; font-size: 12px; }
+.prior-formula summary { color: var(--blue-dark); font-size: 13px; cursor: pointer; font-weight: 650; }
+.prior-formula p { color: #525961; line-height: 1.65; }
+.prior-caveat { margin: 15px 0 24px; font-size: 12px; line-height: 1.65; color: #606a73; }
 .target-audit { padding-block: 17px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .target-audit summary { color: var(--blue-dark); cursor: pointer; font-size: 15px; font-weight: 650; }
 .target-audit p, .reference-note p { color: #525961; font-size: 12px; line-height: 1.6; }
@@ -262,14 +297,20 @@ footer { padding: 26px 0; color: var(--muted); border-top: 1px solid var(--line)
   .part-name { gap: 7px; padding-inline: 9px; }
   .mini-player { grid-template-columns: 32px 1fr; gap: 6px; padding-inline: 8px; }
   .method-points { grid-template-columns: 1fr; gap: 18px; }
-  .target-example-grid { grid-template-columns: 1fr; }
-  .target-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 1fr); align-items: center; column-gap: 18px; padding: 15px 18px; }
-  .target-stage h4 { grid-column: 1; margin: 0; }
-  .target-stage svg { grid-column: 2; grid-row: 1 / 3; }
-  .target-stage p { grid-column: 1; margin: 5px 0 0; align-self: start; }
+  .prior-order-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 540px) {
+  .prior-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prior-tabs button { font-size: 12px; padding: 12px 6px; }
+  .prior-panel { padding: 18px 12px; }
+  .prior-panel h4 { font-size: 17px; }
+  .prior-chart-wrap { padding: 7px 0; }
+  .prior-cost-table th, .prior-cost-table td { padding: 8px 5px; font-size: 11px; }
+  .prior-cost-table thead th { font-size: 10px; white-space: normal; }
+  .prior-cost-table .prior-source-tag, .prior-cost-table .prior-row-tag { display: block; margin: 2px 0 0; font-size: 9px; }
+  .prior-decision { padding: 11px; }
+
   .page { width: min(100% - 28px, 860px); }
   .nav-inner { align-items: flex-start; padding-block: 14px; }
   .nav-links { justify-content: flex-end; gap: 7px 13px; }
