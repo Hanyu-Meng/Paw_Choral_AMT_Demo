@@ -11,7 +11,7 @@
     <meta property="og:url" content="https://hanyu-meng.github.io/Paw_Choral_AMT_Demo/">
     <meta property="og:image" content="https://hanyu-meng.github.io/Paw_Choral_AMT_Demo/assets/task-overview.png">
     <link rel="canonical" href="https://hanyu-meng.github.io/Paw_Choral_AMT_Demo/">
-    <link rel="stylesheet" href="styles.css?v=20260917-ours-badge">
+    <link rel="stylesheet" href="styles.css?v=20261206-method-clarifications">
     <script src="app.js" defer></script>
     <title>PawCT · Choral Transcription into Separate SATB Note Tracks</title>
   </head>
@@ -88,7 +88,7 @@
               <figcaption><strong>Separate SATB transcription</strong><span>Average note F1 · YouChorale</span></figcaption>
               <div class="bar-row"><span>Adapted choral model</span><i style="--value: 73%"></i><b>0.165</b></div>
               <div class="bar-row"><span>Post-hoc assignment</span><i style="--value: 78%"></i><b>0.175</b></div>
-              <div class="bar-row ours"><span>PawCT-OC</span><i style="--value: 100%"></i><b>0.225</b></div>
+              <div class="bar-row ours"><span>PawCT-RP-OC</span><i style="--value: 100%"></i><b>0.225</b></div>
             </figure>
           </div>
           <p class="fine-print">Bold: best. Underlined: second best.</p>
@@ -145,7 +145,7 @@
                     <tr><th scope="row">Yu et al.<sup>★</sup></th><td>0.528</td><td>0.183</td><td><u>0.451</u></td><td>0.151</td><td>0.436</td><td>0.138</td><td>0.560</td><td>0.186</td><td>0.494</td><td>0.165</td><td>76.35</td><td>69.62</td></tr>
                     <tr class="proposed-row"><th scope="row">PagCT + Post-VA</th><td>0.501</td><td>0.180</td><td>0.439</td><td>0.145</td><td>0.447</td><td>0.156</td><td>0.568</td><td>0.219</td><td>0.489</td><td>0.175</td><td>66.26</td><td>45.81</td></tr>
                     <tr class="proposed-row"><th scope="row">PawCT w/o union-loss</th><td>0.417</td><td>0.192</td><td>0.338</td><td>0.169</td><td>0.343</td><td>0.178</td><td>0.419</td><td>0.222</td><td>0.379</td><td>0.190</td><td>51.36</td><td>49.74</td></tr>
-                    <tr class="proposed-row"><th scope="row">PawCT</th><td>0.530</td><td><u>0.228</u></td><td>0.430</td><td><u>0.191</u></td><td>0.429</td><td><u>0.197</u></td><td>0.552</td><td><u>0.252</u></td><td>0.458</td><td><u>0.217</u></td><td>62.06</td><td>56.81</td></tr>
+                    <tr class="proposed-row"><th scope="row">PawCT</th><td>0.530</td><td><u>0.228</u></td><td>0.430</td><td><u>0.191</u></td><td>0.429</td><td><u>0.197</u></td><td>0.552</td><td><u>0.252</u></td><td>0.485</td><td><u>0.217</u></td><td>65.72</td><td>56.81</td></tr>
                     <tr class="proposed-row"><th scope="row">PawCT-RP</th><td><strong>0.542</strong></td><td>0.210</td><td><strong>0.453</strong></td><td>0.185</td><td><strong>0.458</strong></td><td>0.194</td><td><strong>0.585</strong></td><td>0.247</td><td><strong>0.510</strong></td><td>0.209</td><td>69.11</td><td>54.71</td></tr>
                     <tr class="proposed-row"><th scope="row">PawCT-RP-OC</th><td><u>0.535</u></td><td><strong>0.231</strong></td><td>0.447</td><td><strong>0.197</strong></td><td><u>0.451</u></td><td><strong>0.208</strong></td><td><u>0.578</u></td><td><strong>0.264</strong></td><td><u>0.503</u></td><td><strong>0.225</strong></td><td>68.16</td><td>58.90</td></tr>
                   </tbody>
@@ -160,7 +160,7 @@
                   <thead><tr><th scope="col">Dataset</th><th scope="col">Model</th><th scope="col">Soprano</th><th scope="col">Alto</th><th scope="col">Tenor</th><th scope="col">Bass</th><th scope="col">Average</th></tr></thead>
                   <tbody>
                     <tr><th rowspan="3" scope="rowgroup">CSD<br><small>n = 3</small></th><th scope="row">PagCT + Post-VA</th><td>0.073</td><td>0.122</td><td>0.131</td><td>0.143</td><td>0.118</td></tr>
-                    <tr class="proposed-row"><th scope="row">PawCT</th><td>0.140</td><td>0.175</td><td>0.183</td><td><strong>0.145</strong></td><td>0.172</td></tr>
+                    <tr class="proposed-row"><th scope="row">PawCT</th><td>0.140</td><td>0.175</td><td>0.183</td><td><strong>0.145</strong></td><td>0.161</td></tr>
                     <tr class="proposed-row"><th scope="row">PawCT-RP-OC</th><td><strong>0.145</strong></td><td><strong>0.223</strong></td><td><strong>0.199</strong></td><td>0.130</td><td><strong>0.174</strong></td></tr>
                     <tr class="dataset-divider"><th rowspan="3" scope="rowgroup">Cantoría<br><small>n = 14</small></th><th scope="row">PagCT + Post-VA</th><td>0.179</td><td>0.115</td><td>0.085</td><td>0.084</td><td>0.115</td></tr>
                     <tr class="proposed-row"><th scope="row">PawCT</th><td>0.240</td><td>0.239</td><td>0.275</td><td>0.328</td><td>0.271</td></tr>
@@ -181,6 +181,95 @@
             </a>
             <figcaption>PawCT predicts SATB notes directly from the mixed recording. The two-stage pipeline is shown only for comparison: it first transcribes a merged track and assigns parts afterwards, and is not part of PawCT.</figcaption>
           </figure>
+
+          <div class="method-clarification" id="training-targets">
+            <p class="eyebrow">Method clarification</p>
+            <h3>What do RP and OC change?</h3>
+            <p>In the manuscript, the range prior (RP) and ordered continuity (OC) are <strong>training-target construction rules</strong>. They may change a note’s SATB label while retaining its pitch, onset, and offset. PawCT without these rules uses the original part labels. RP favors a suitable register and penalizes departing from the source label; OC adds melodic-continuity and overlap costs, plus pitch ordering for onset groups of up to four notes.</p>
+
+            <figure class="target-example" aria-labelledby="target-example-caption">
+              <div class="target-example-grid">
+                <div class="target-stage">
+                  <h4>1 · Original labels</h4>
+                  <svg viewBox="0 0 240 175" role="img" aria-label="Four simultaneous original notes: alto 72, soprano 69, tenor 60, bass 48. Alto is above soprano.">
+                    <text x="12" y="17" class="pitch-axis">MIDI pitch</text>
+                    <path d="M58 28v130M58 158h170" class="target-axis"/>
+                    <text x="27" y="48">72</text><text x="27" y="73">69</text><text x="27" y="113">60</text><text x="27" y="153">48</text>
+                    <rect x="72" y="32" width="143" height="22" rx="3" class="target-note a"/><text x="84" y="48" class="target-label">A · 72</text>
+                    <rect x="72" y="57" width="143" height="22" rx="3" class="target-note s"/><text x="84" y="73" class="target-label">S · 69</text>
+                    <rect x="72" y="97" width="143" height="22" rx="3" class="target-note t"/><text x="84" y="113" class="target-label">T · 60</text>
+                    <rect x="72" y="137" width="143" height="22" rx="3" class="target-note b"/><text x="84" y="153" class="target-label">B · 48</text>
+                  </svg>
+                  <p>The alto lies above the soprano.</p>
+                </div>
+                <div class="target-stage">
+                  <h4>2 · RP targets</h4>
+                  <svg viewBox="0 0 240 175" role="img" aria-label="RP preserves all four original labels: alto 72, soprano 69, tenor 60, bass 48.">
+                    <text x="12" y="17" class="pitch-axis">MIDI pitch</text>
+                    <path d="M58 28v130M58 158h170" class="target-axis"/>
+                    <text x="27" y="48">72</text><text x="27" y="73">69</text><text x="27" y="113">60</text><text x="27" y="153">48</text>
+                    <rect x="72" y="32" width="143" height="22" rx="3" class="target-note a"/><text x="84" y="48" class="target-label">A · 72</text>
+                    <rect x="72" y="57" width="143" height="22" rx="3" class="target-note s"/><text x="84" y="73" class="target-label">S · 69</text>
+                    <rect x="72" y="97" width="143" height="22" rx="3" class="target-note t"/><text x="84" y="113" class="target-label">T · 60</text>
+                    <rect x="72" y="137" width="143" height="22" rx="3" class="target-note b"/><text x="84" y="153" class="target-label">B · 48</text>
+                  </svg>
+                  <p>Register fit does not outweigh the label-change penalty.</p>
+                </div>
+                <div class="target-stage">
+                  <h4>3 · RP + OC targets</h4>
+                  <svg viewBox="0 0 240 175" role="img" aria-label="For this four-note onset group, OC assigns soprano 72, alto 69, tenor 60, bass 48, exchanging the soprano and alto labels.">
+                    <text x="12" y="17" class="pitch-axis">MIDI pitch</text>
+                    <path d="M58 28v130M58 158h170" class="target-axis"/>
+                    <text x="27" y="48">72</text><text x="27" y="73">69</text><text x="27" y="113">60</text><text x="27" y="153">48</text>
+                    <rect x="72" y="32" width="143" height="22" rx="3" class="target-note s"/><text x="84" y="48" class="target-label">S · 72</text>
+                    <rect x="72" y="57" width="143" height="22" rx="3" class="target-note a"/><text x="84" y="73" class="target-label">A · 69</text>
+                    <rect x="72" y="97" width="143" height="22" rx="3" class="target-note t"/><text x="84" y="113" class="target-label">T · 60</text>
+                    <rect x="72" y="137" width="143" height="22" rx="3" class="target-note b"/><text x="84" y="153" class="target-label">B · 48</text>
+                  </svg>
+                  <p>The four-note pitch-order constraint exchanges S and A.</p>
+                </div>
+              </div>
+              <figcaption id="target-example-caption"><strong>Synthetic example, not a dataset excerpt.</strong> All four notes share an onset and duration, with no preceding part history; the manuscript’s ranges and label-change penalty of 2 are used. Positions represent pitch, not equal semitone spacing. The same four note events remain in every panel. This crossing may be musically valid: reassignment imposes a structural prior and does not establish an annotation error.</figcaption>
+            </figure>
+
+            <details class="target-audit" open>
+              <summary>How often were labels reassigned?</summary>
+              <p>The <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/main/repro/audits/youchorale_packed_targets_20260908_4f23e77/README.md">published target audit</a> covers <strong>285,674 unaugmented training notes from 376 available recordings</strong>, the training intersection of the historical 434-recording acoustic pack. Every audited note already has a canonical SATB label.</p>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Training-label reassignment counts">
+                <table class="result-table target-counts">
+                  <thead><tr><th scope="col">Manuscript-time rule</th><th scope="col">Changed original labels</th><th scope="col">Share of all audited notes</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">RP</th><td>761 / 285,674</td><td>0.27%</td></tr>
+                    <tr><th scope="row">RP + OC</th><td>41,347 / 285,674</td><td>14.47%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Each row is compared with the original labels; the OC count is cumulative and is not an additional 14.47% on top of RP. These are label-change frequencies, not accuracy gains or error-correction rates. The audit also reports overlapping pitch distributions and onset groups with multiple notes from the same canonical part; the four-part ordering assumption is therefore imperfect.</p>
+            </details>
+
+            <div class="reference-note">
+              <h4>Training targets and evaluation references</h4>
+              <p><strong>Historical note scoring used the original part labels.</strong> Historical RP/OC frame scoring instead used method-specific reassigned rolls, so those frame values are not directly comparable across variants. The <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/main/docs/REPRODUCIBILITY.md#scientific-alignment-issues">reproducibility audit</a> records this distinction and the need for evaluation with fixed references.</p>
+              <p>The current public implementation preserves trusted part labels and applies RP/OC as training losses. That revised protocol differs from the manuscript-time hard reassignment illustrated above; it must be evaluated separately. RP/OC do not reassign the model’s decoded notes at inference.</p>
+            </div>
+
+            <details class="implementation-notes">
+              <summary>Current implementation details: probabilities, masks, features, and context</summary>
+              <p>These details describe public source revision <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/tree/978ddc0b85bab2848fec9144212141783ff79c7f"><code>978ddc0</code></a>, rather than an independently frozen source/configuration for every manuscript row.</p>
+              <dl>
+                <dt>Refined frame output</dt>
+                <dd>The frame-refinement BiGRU receives concatenated preliminary frame probabilities and detached onset/offset probabilities across SATB. Its projection uses an <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/models.py#L441-L448">element-wise sigmoid</a>, with no normalization across pitches or parts. Simultaneous notes and parts are permitted.</dd>
+                <dt>Loss masks</dt>
+                <dd>For each activity type, the global mask has shape <code>[batch, time, pitch]</code> and is copied across four parts for the voice loss. The union loss uses the original three-dimensional mask after predictions are max-pooled over parts. Masks do not depend on part presence or RP/OC assignment. In the current all-observed target protocol, all entries of enabled activity channels are supervised; inactive-part zeros are negative targets. See <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/choral_targets.py#L936-L943">target masks</a> and <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/losses.py#L455-L470">union losses</a>.</dd>
+                <dt>The 11 Post-VA numeric features</dt>
+                <dd><a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/train_midi_voice_assignment.py#L237-L248">Feature construction</a> uses normalized MIDI pitch; log(1 + duration in seconds); log(1 + preceding onset gap); normalized beat position; normalized beat duration, capped at 4; normalized within-onset pitch rank; onset-group size, capped at 8 and divided by 8; and four SATB pitch-range costs. Pitch and pitch-class embeddings are additional inputs. Historical beat-related fields were zero-filled in some predicted-note paths, as documented in the audit.</dd>
+                <dt>Temporal context and stitching</dt>
+                <dd>The current default uses 10-second windows at 100 frames/s (1,001 endpoint-inclusive frames). <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/src/inference.py#L487-L545">Inference</a> uses 50% overlap: retain the first window’s first 75%, middle windows’ central 50%, and the final window’s last 75%; remove duplicate endpoint frames and trim to the recording length.</dd>
+                <dt>Threshold selection</dt>
+                <dd>The release separates validation and test probabilities and defaults threshold search to validation. The audited history includes test-set selection, while the lineage of the manuscript’s specific submitted thresholds remains unresolved; the release guard does not retroactively validate those results. See the <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/README.md#checkpoints">checkpoint evaluation note</a> and <a href="https://github.com/Multimodal-Music-Research-Lab/Paw_Choral_AMT/blob/978ddc0b85bab2848fec9144212141783ff79c7f/docs/REPRODUCIBILITY.md">full reproducibility status</a>.</dd>
+              </dl>
+            </details>
+          </div>
         </section>
 
         <section class="section demo-section" id="demo" aria-labelledby="demo-title">
